@@ -17,7 +17,7 @@ activate = {
 
 # region toy example 1
 if activate['toy_example_1']:
-    s_parameter = 0.75
+    s_parameter = 0.25
     prior_probability = [0.5, 0.5, 0]
     prepared_state_set = np.array([
         [np.sqrt((1+s_parameter)/2), np.sqrt((1-s_parameter)/2), 0],
@@ -68,7 +68,7 @@ Q_list = np.linspace(0.01, 0.99, 100)
 Q = Q_list[15]
 # endregion
 
-_lambda = 5
+_lambda = 1e2
 Q = 0.6
 dim = len(prepared_state_set[0])
 
@@ -92,23 +92,34 @@ def obj(x, state_list, prior_prob_list, dim, Q, _lambda):
 
 
 initial_params = [np.pi/4, 0, *[0 for _ in range(dim)]]
+
+def ineq_constraint(x):
+    vector_list = unitary_matrix(x, dim).T
+    eig_list = []
+
+    for i in range(len(vector_list)):
+        M = np.outer(vector_list[i], vector_list[i].conj())
+        eig = np.linalg.eigvalsh(M)
+        eig_list.append(eig)
+
+    return np.concatenate(eig_list)
+
+
+con = {'type': 'ineq', 'fun': ineq_constraint}
+
 res = minimize(
     obj,
     initial_params,
     args=(prepared_state_set, prior_probability, dim, Q, _lambda),
-    method='COBYLA',
+    method='SLSQP',
+    constraints=con,
     options={'maxiter': 1e9, 'disp': True}
 )
 
 vector_list = unitary_matrix(res.x, dim).T
+print(vector_list)
 
-final_measurements = {
-    "M1": np.outer(vector_list[0], vector_list[0]),
-    "M2": np.outer(vector_list[1], vector_list[1]),
-    "M3": np.outer(vector_list[2], vector_list[2]),
-    "M0": np.outer(vector_list[3], vector_list[3]),
-}
-
+final_measurements = {f"M{np.mod(idx+1, dim)}": np.outer(vector_list[idx], vector_list[idx]) for idx in range(dim)}
 # region analysis
 point_success = []
 point_fail = []
@@ -151,6 +162,7 @@ plt.plot(penalty, label="penalty")
 plt.legend()
 
 plt.hlines(0, 0, len(history_matrix), linestyle='--', color='k')
+plt.hlines(point_success[-1]+point_error[-1]+point_fail[-1], 0, len(history_matrix), linestyle='--', color='k')
 
 plt.show()
 # endregion

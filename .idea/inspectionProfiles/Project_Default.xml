@@ -1,0 +1,38 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="false" level="WARNING" enabled_by_default="false">
+      <option name="ignoredPackages">
+        <list>
+          <option value="line-notify" />
+          <option value="opencv-python" />
+          <option value="pandas" />
+          <option value="pickle" />
+          <option value="PyQt5-Qt5" />
+          <option value="PyQt5-sip" />
+          <option value="qiskit" />
+          <option value="scipy" />
+          <option value="screeninfo" />
+          <option value="timeit" />
+          <option value="torch" />
+          <option value="tqdm" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyPep8NamingInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="ignoredErrors">
+        <list>
+          <option value="N806" />
+          <option value="N803" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyStubPackagesAdvertiser" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="scipy-stubs==1.16.3.2" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>
